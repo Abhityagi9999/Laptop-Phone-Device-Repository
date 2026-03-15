@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Used Device Price Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: #f5f5f5; color: #333; }
+    .header { background: #1a1a2e; color: white; padding: 20px 40px;
+              display: flex; align-items: center; gap: 16px; }
+    .header h1 { font-size: 22px; font-weight: 600; }
+    .header p  { font-size: 13px; opacity: 0.7; margin-top: 4px; }
+    .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    .card { background: white; border-radius: 12px; padding: 28px 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 24px; }
+    .card h2 { font-size: 17px; font-weight: 600; margin-bottom: 20px;
+               color: #1a1a2e; border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 500; color: #555; }
+    .field input, .field select {
+      padding: 10px 14px; border: 1.5px solid #e0e0e0; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border .2s; }
+    .field input:focus, .field select:focus { border-color: #1a1a2e; }
+    .btn { width: 100%; padding: 14px; background: #1a1a2e; color: white;
+           border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+           cursor: pointer; margin-top: 20px; transition: background .2s; }
+    .btn:hover { background: #16213e; }
+    .btn:disabled { background: #999; cursor: not-allowed; }
+    .result { display: none; background: linear-gradient(135deg, #1a1a2e, #16213e);
+              color: white; border-radius: 12px; padding: 28px 32px;
+              text-align: center; margin-top: 24px; }
+    .result.show { display: block; }
+    .result .price { font-size: 42px; font-weight: 700; margin: 12px 0; color: #4ecca3; }
+    .result .range { font-size: 14px; opacity: 0.8; margin-top: 8px; }
+    .result .label { font-size: 13px; opacity: 0.6; margin-bottom: 4px; }
+    .error { background: #fff0f0; border: 1px solid #ffcccc; color: #cc0000;
+             padding: 12px 16px; border-radius: 8px; margin-top: 12px;
+             font-size: 13px; display: none; }
+    .error.show { display: block; }
+    .loading { display: none; text-align: center; padding: 20px; color: #666; }
+    .loading.show { display: block; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Used Device Price Predictor</h1>
+    <p>AI-powered resale price estimation · 86% accuracy</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>Enter Device Details</h2>
+    <div class="grid">
+
+      <div class="field">
+        <label>Brand</label>
+        <select id="brand">
+          <option value="Samsung">Samsung</option>
+          <option value="Apple">Apple</option>
+          <option value="Xiaomi">Xiaomi</option>
+          <option value="OnePlus">OnePlus</option>
+          <option value="Huawei">Huawei</option>
+          <option value="Oppo">Oppo</option>
+          <option value="Vivo">Vivo</option>
+          <option value="Realme">Realme</option>
+          <option value="Nokia">Nokia</option>
+          <option value="LG">LG</option>
+          <option value="Sony">Sony</option>
+          <option value="Motorola">Motorola</option>
+          <option value="Lenovo">Lenovo</option>
+          <option value="Asus">Asus</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Operating System</label>
+        <select id="os">
+          <option value="Android">Android</option>
+          <option value="iOS">iOS</option>
+          <option value="Windows">Windows</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>RAM (GB)</label>
+        <input type="number" id="ram" value="4" min="1" max="16">
+      </div>
+
+      <div class="field">
+        <label>Internal Storage (GB)</label>
+        <input type="number" id="memory" value="64" min="8" max="1024">
+      </div>
+
+      <div class="field">
+        <label>Battery (mAh)</label>
+        <input type="number" id="battery" value="4000" min="1000" max="10000">
+      </div>
+
+      <div class="field">
+        <label>Rear Camera (MP)</label>
+        <input type="number" id="rear_cam" value="12" min="1" max="200">
+      </div>
+
+      <div class="field">
+        <label>Front Camera (MP)</label>
+        <input type="number" id="front_cam" value="8" min="1" max="64">
+      </div>
+
+      <div class="field">
+        <label>Screen Size (cm)</label>
+        <input type="number" id="screen" value="15.0" min="5" max="35" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>Weight (grams)</label>
+        <input type="number" id="weight" value="180" min="50" max="500">
+      </div>
+
+      <div class="field">
+        <label>Age (years old)</label>
+        <input type="number" id="age" value="2" min="1" max="10">
+      </div>
+
+      <div class="field">
+        <label>Days Used</label>
+        <input type="number" id="days" value="365" min="30" max="2000">
+      </div>
+
+      <div class="field">
+        <label>Original Price (normalized)</label>
+        <input type="number" id="new_price" value="5.0" min="1" max="10" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>Has 4G?</label>
+        <select id="g4">
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Has 5G?</label>
+        <select id="g5">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+    </div>
+
+    <button class="btn" onclick="predict()">Get Predicted Price</button>
+    <div class="loading" id="loading">Calculating price...</div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="label">Estimated Resale Value</div>
+    <div class="price" id="price-display">₹0</div>
+    <div class="range" id="range-display">Range: ₹0 – ₹0</div>
+    <div style="margin-top:16px;font-size:13px;opacity:0.6">
+      Powered by ML model · 86% accuracy · Based on 3,454 device listings
+    </div>
+  </div>
+</div>
+
+<script>
+async function predict() {
+  const btn = document.querySelector('.btn');
+  const loading = document.getElementById('loading');
+  const error   = document.getElementById('error');
+  const result  = document.getElementById('result');
+
+  btn.disabled = true;
+  loading.classList.add('show');
+  error.classList.remove('show');
+  result.classList.remove('show');
+
+  const payload = {
+    device_brand         : document.getElementById('brand').value,
+    os                   : document.getElementById('os').value,
+    ram                  : parseFloat(document.getElementById('ram').value),
+    internal_memory      : parseFloat(document.getElementById('memory').value),
+    battery              : parseFloat(document.getElementById('battery').value),
+    rear_camera_mp       : parseFloat(document.getElementById('rear_cam').value),
+    front_camera_mp      : parseFloat(document.getElementById('front_cam').value),
+    screen_size          : parseFloat(document.getElementById('screen').value),
+    weight               : parseFloat(document.getElementById('weight').value),
+    age_years            : parseInt(document.getElementById('age').value),
+    days_used            : parseInt(document.getElementById('days').value),
+    normalized_new_price : parseFloat(document.getElementById('new_price').value),
+    '4g'                 : parseInt(document.getElementById('g4').value),
+    '5g'                 : parseInt(document.getElementById('g5').value),
+  };
+
+  try {
+    const res  = await fetch('/predict', {
+      method  : 'POST',
+      headers : { 'Content-Type': 'application/json' },
+      body    : JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      document.getElementById('price-display').textContent =
+        '₹' + data.predicted_price.toLocaleString('en-IN');
+      document.getElementById('range-display').textContent =
+        `Fair range: ₹${data.price_range_low.toLocaleString('en-IN')} – ₹${data.price_range_high.toLocaleString('en-IN')}`;
+      result.classList.add('show');
+    } else {
+      error.textContent = 'Error: ' + data.error;
+      error.classList.add('show');
+    }
+  } catch (e) {
+    error.textContent = 'Could not connect to server. Make sure Flask is running.';
+    error.classList.add('show');
+  }
+
+  btn.disabled = false;
+  loading.classList.remove('show');
+}
+</script>
+
+</body>
+</html>
